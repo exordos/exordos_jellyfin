@@ -1,0 +1,19 @@
+build:
+  deps:
+  - dst: /opt/jellyfin/exordos
+    path:
+      src: .
+  elements:
+  - manifest: manifests/jellyfin.yaml.j2
+    images:
+    - name: jellyfin
+      format: zst
+      profile: exordos_base
+      script: images/install.sh
+      override:
+        disk_size: 10G
+        # jellyfin-web's webpack production build was killed at 6144
+        # (silent exit 1 after the Babel note - the build VM's memory);
+        # it needs the top of the allowed range (host has 8192 in all).
+        memory: 7000
+  - manifest: manifests/jellyfin_publication.yaml.j2

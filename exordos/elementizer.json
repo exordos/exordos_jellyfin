@@ -1,0 +1,161 @@
+{
+  "format": 1,
+  "element_name": "jellyfin",
+  "element_version": "12.4.0",
+  "plan": {
+    "element_description": "Free-software media server that indexes, transcodes and streams your video, music and photo libraries to any device.",
+    "source_path": ".",
+    "variables": {
+      "domain": {
+        "secret": false,
+        "default": null,
+        "description": "External domain the server is reached on; null means no external domain."
+      },
+      "JELLYFIN_ffmpeg": {
+        "secret": false,
+        "default": null,
+        "description": "Path to the ffmpeg binary used for probing and transcoding; null uses ffmpeg from PATH."
+      },
+      "JELLYFIN_PublishedServerUrl": {
+        "secret": false,
+        "default": null,
+        "description": "URL the server advertises to clients and LAN devices; set it to the address the realm publishes (EXORDOS_PUBLIC_URL). Maps to the PublishedServerUrl config key."
+      }
+    },
+    "dependencies": [
+      {
+        "env": {},
+        "need": "Metadata providers (TMDB, TheAudioDB, OMDb)",
+        "note": "Outbound HTTP for library metadata and artwork; the server runs fine without them (items just lack metadata). They use API keys embedded in the source and are toggled per-provider in the admin UI / config XML, not by environment settings, so there is no env switch to apply - turn them off in the UI if desired.",
+        "class": "other",
+        "disable": [],
+        "element": "",
+        "fallback": "",
+        "provides": "",
+        "required": false,
+        "satisfied_by": "disabled"
+      }
+    ],
+    "services": [
+      {
+        "name": "jellyfin",
+        "ports": [
+          8096
+        ],
+        "command": "./dist/jellyfin --datadir /var/lib/jellyfin --configdir /var/lib/jellyfin/config --cachedir /var/cache/jellyfin --logdir /var/log/jellyfin",
+        "ui_port": 8096,
+        "workdir": "."
+      }
+    ],
+    "setup": {
+      "guides": [
+        "dotnet",
+        "node"
+      ],
+      "runtime": "dotnet10",
+      "state_dirs": [
+        {
+          "path": "/var/lib/jellyfin",
+          "what": "SQLite database (data/jellyfin.db), user and network config XML (config/), downloaded metadata images, trickplay data, installed plugins",
+          "owner": ""
+        }
+      ],
+      "static_root": "",
+      "build_runtimes": [
+        "node24"
+      ],
+      "data_disk_size": 10,
+      "system_packages": [
+        "ffmpeg",
+        "libfontconfig1"
+      ],
+      "install_commands": [
+        "dotnet publish Jellyfin.Server -c Release -r linux-x64 --self-contained -o dist -p:DebugSymbols=false -p:DebugType=none",
+        "curl -fsSL https://github.com/jellyfin/jellyfin-web/archive/refs/tags/v12.4.tar.gz -o /tmp/jellyfin-web.tar.gz && mkdir -p /tmp/jellyfin-web && tar -xzf /tmp/jellyfin-web.tar.gz -C /tmp/jellyfin-web --strip-components=1 && cd /tmp/jellyfin-web && npm ci && npm run build:production",
+        "cp -r /tmp/jellyfin-web/dist dist/jellyfin-web && rm -rf /tmp/jellyfin-web /tmp/jellyfin-web.tar.gz",
+        "find . -type d \\( -name bin -o -name obj \\) -prune -exec rm -rf {} + && rm -rf /opt/exordos-dotnet /opt/exordos-dotnet-nuget"
+      ],
+      "migrate_commands": []
+    }
+  },
+  "fingerprint": {
+    "files": {
+      ".github/workflows/ci-codeql-analysis.yml": "6346a515a454ba04024f61eee1d33699cf8f5b0aa586aeba941ad0882d062cd1",
+      ".github/workflows/ci-compat.yml": "a7138b9ce1cc9718bbab7c7effdbdc6b3e0e8e464b6e8938e62c6435e89f9bd1",
+      ".github/workflows/ci-format.yml": "86729b82d936de40cf6bf6c28cb357969141adcf49bba3442198e813e3c082a3",
+      ".github/workflows/ci-tests.yml": "33005b0e8d626f76b16ff55e2d0f93ea0ca528af09c741fc25d99c4f1db66c9e",
+      ".github/workflows/commands.yml": "690fc89c31d82106dc27fbe0263a88a58fee34deaa3ac56cc6564cc0fe59b552",
+      ".github/workflows/issue-stale.yml": "e34da2f8162389ded5627ad28f1d46373eabdc1a6aa6f6bf8e85d158415bdc16",
+      ".github/workflows/issue-template-check.yml": "0033c18bc95d77ad8aa2e2dbb8de29477fd7e8b2061516714373b80ea04571d0",
+      ".github/workflows/openapi-generate.yml": "dc729b38defd457e0ccfde74dd2179c46b77ad54869287717c8f09513cdfc7e4",
+      ".github/workflows/openapi-merge.yml": "44159f9f1252c88f4f0ce4228f7acf45abb840ec918096306af707da16947841",
+      ".github/workflows/openapi-pull-request.yml": "8451d72f0a1aae710604c59d9676e57c8bcc616177e9ce7e4406169532301a7b",
+      ".github/workflows/openapi-workflow-run.yml": "174822554e335e52d172adce127f6c9d7e5cf4926e7309185d365d40bf3b151f",
+      ".github/workflows/project-automation.yml": "fb4c9f82d6c0d2d1e6fbe32c0e179fa579c63262a39c63759572a3ed497ce5d0",
+      ".github/workflows/pull-request-conflict.yml": "77a019f1039ec500fb4985dd541f04a4dd5471209798fc1f45e18a8c3c2a7993",
+      ".github/workflows/pull-request-stale.yaml": "cc24cac2f400707eeeff9330eba594650eb0aeb37b5dac705ae437175b2cb2c3",
+      ".github/workflows/release-bump-version.yaml": "d7d8a4981e45608cf7cb32a1203a495da44f07ad12e9d531fc182544c4a446d2",
+      "Emby.Naming/Emby.Naming.csproj": "66d80276785c86aaf01c530d000bd264ec7b515f2ab43be2aaa16ebb1a7d3a34",
+      "Emby.Photos/Emby.Photos.csproj": "04f7c483200fd15703bb9d08a964d74f39e66c68890857e06a8934660773fb22",
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj": "25f740ac9997e2a05dac4ed7dc089d25e2a6a96caecd226898e1be4183deaa55",
+      "Jellyfin.Api/Jellyfin.Api.csproj": "ef1bf8f14fcc6778553896d3ba97799147c23ba07b7bee7537d0b720e90c9486",
+      "Jellyfin.Data/Jellyfin.Data.csproj": "792b99e90e426b390f2e583b10d045ee6a21d0ab5f49aefb9a5dfaa82cf1e861",
+      "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj": "17f337ef3a1b034d4f44ff6b919190a558aa05fa86dfab509cbcfb564ab0ba67",
+      "Jellyfin.Server/Jellyfin.Server.csproj": "b13b5a29bfc98b39076966a73ce9217c1e1360c0857c4954fa81b4db87c102d1",
+      "MediaBrowser.Common/MediaBrowser.Common.csproj": "3ad325c6abc66dc44c10331caaf7077d65931c50a8e840072830eb6e61bbdfd4",
+      "MediaBrowser.Controller/MediaBrowser.Controller.csproj": "fd55fc39b95b10f12dd81b9de439fb861833d582e0e6a7e326ff6f163a8931f1",
+      "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj": "1241490be40bdc6cfcb18d15e34beff472a3b3af9312329537459f660608daa8",
+      "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj": "d57c0c4b7a83dff97a3270605d83a7aded4e06c9408fb6b747c3b2bf40bd7a35",
+      "MediaBrowser.Model/MediaBrowser.Model.csproj": "7b7f42cdd25fed1b172dc2651cad2aa110b546ba345536192df4d7f71d4041be",
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj": "ac13668935d5381e77a0a959980fdc0341a0f8a8b4f8e72a11f0215d1c1a27b2",
+      "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj": "4224d80fbbd328ec0f8ee9c4605036d39aaf13eda2bcf6653f4f2329e4d00bdf",
+      "fuzz/Emby.Server.Implementations.Fuzz/Emby.Server.Implementations.Fuzz.csproj": "f8856e482b5337510a60b8d9dc88cebb7033e494c81749d4ddfc4ef7569669d4",
+      "fuzz/Jellyfin.Api.Fuzz/Jellyfin.Api.Fuzz.csproj": "916fe74c3cfdc112513ed76150b3cb3403510807400c09d4f45b1b2769309b8a",
+      "global.json": "71caa6e90dc9ad654e09e8180a722c8d2230c08b551adce09035a74f80298048",
+      "src/Jellyfin.CodeAnalysis/Jellyfin.CodeAnalysis.csproj": "d38f9445e15be21c61fda5387e273588e6a8f71f86e5cfee8163696642f374c3",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Jellyfin.Database.Implementations.csproj": "d0881d15621828e6c45fd3b54767fba4976792d1626ebbc9f7ba507f09580a67",
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj": "cab36b229b20ba3f68876b43f481276fdc278ba1b3c4351ae9527f788290ecf3",
+      "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj": "179a78f4153dda320bf5b84faef0036308878d7e5959d3b453b693f8c314f5c9",
+      "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj": "49b7fa7b2d9b2aac6d8706a91f6b9eb08b560dd748d0e337d29392ac11da9dc5",
+      "src/Jellyfin.Extensions/Jellyfin.Extensions.csproj": "9c5e2a382607bccd9da5f3aeedb66ca5e7beadaa575c061f187dcfe79868eeb6",
+      "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj": "9da4f8b0966f6a3c806f1c4853f3efbd7ba9e22b4ac14528a8a6a4f68b1cc5ca",
+      "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj": "7c37a2ade2cc1dee6920344e6f9f5fc93fcb6a3e57d1f5aeb3a985dd587f1dbf",
+      "src/Jellyfin.MediaEncoding.Keyframes/Jellyfin.MediaEncoding.Keyframes.csproj": "c9fb4e487b206d612d3a591065d43314dacb4059adefb21240b4c25fde2636cc",
+      "src/Jellyfin.Networking/Jellyfin.Networking.csproj": "400589588716d51838c4c181eeebd8c79f71327d672db2ab3a7c135f5b1b2cda",
+      "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj": "6b959786c0f7aec5ecf61352a4f08adafe1e061ac7ea3d26ec3ab95342a398a5",
+      "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj": "1fedd7dceeb9ce62d3ce7838c89d208ac6b36fdf58ddaf11c260b35e4d190f22",
+      "tests/Jellyfin.Controller.Tests/Jellyfin.Controller.Tests.csproj": "779665c29ae881aa0e416f15f209ba4b31d8c522880f69f2ee356f01bafe3753",
+      "tests/Jellyfin.Drawing.Skia.Tests/Jellyfin.Drawing.Skia.Tests.csproj": "3ff931cab936fb8b406aa0d7972d806b0f1d157a6a645cbccf7976f1b8846699",
+      "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj": "8580565b8e99cdf160f6a334368825e27011e60784a8b4eb623fe936f25d7cda",
+      "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj": "c26826986b1317532bbacc443b1148c9e9c0d3b1f5b38cb6f8acc59b01d14e33",
+      "tests/Jellyfin.MediaEncoding.Hls.Tests/Jellyfin.MediaEncoding.Hls.Tests.csproj": "784ecef2ffa0bcda9c6f01cbdef54c1f4a0fcc090f147a8497210986358d8c9e",
+      "tests/Jellyfin.MediaEncoding.Keyframes.Tests/Jellyfin.MediaEncoding.Keyframes.Tests.csproj": "1ca53cb5e466dc1d3ee9faefcd387640d9e044b443b0da18c70de15ca21d8147",
+      "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj": "9a741733026dddad6489c4d25475ef9fbdd3de391f75075fa89540f0fc1a53ac",
+      "tests/Jellyfin.Model.Tests/Jellyfin.Model.Tests.csproj": "a17acda0f5ceb151f68324bd5bd72d93fd4cda88cbfbbbf9a422616078c47862",
+      "tests/Jellyfin.Naming.Tests/Jellyfin.Naming.Tests.csproj": "dd3fdc5c29d6de02ab819cc954d54235d0eba3e3e8f387cf4106843b63cdbdea",
+      "tests/Jellyfin.Networking.Tests/Jellyfin.Networking.Tests.csproj": "2d9fa19beb22a8acd947ef627f51fe2ed881acbcbce735b01b7dd1d76a9d3c3e",
+      "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj": "89c281271a47eb966a1fb1ede0de682f2f5fafda868ec95f78204401ad5b111e",
+      "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj": "140379aed80d02febf6805d89836ab13eb6268011a0ed3cd41f6e84a40ddaaa8",
+      "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj": "c1eeccfaf53e1ba19829d0d2d6995149b91750ff5eacf8e2ce6c61c5aec40f0f",
+      "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj": "c66865b72c24ae345307813c0c22a21fc15b3257103b9d0d9036b8e24202ee94",
+      "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj": "2ac8626f7154979df2c919f849e31346bb6db605553e833600d0fea1611e5354"
+    },
+    "settings": [
+      "JELLYFIN_CACHE_DIR",
+      "JELLYFIN_CONFIG_DIR",
+      "JELLYFIN_DATA_DIR",
+      "JELLYFIN_ENABLE_IIS",
+      "JELLYFIN_LOG_DIR",
+      "JELLYFIN_TRANSLITERATOR_ID",
+      "JELLYFIN_WEB_DIR",
+      "SQLITE_TMPDIR",
+      "XDG_CACHE_HOME",
+      "XDG_RUNTIME_DIR"
+    ],
+    "settings_classes": []
+  },
+  "source": {
+    "url": "https://github.com/jellyfin/jellyfin/archive/refs/tags/v12.4.tar.gz",
+    "ref": ""
+  }
+}
